@@ -19,7 +19,7 @@ HEADERS = {
     "Content-Type": "application/json"
 }
 
-MAX_RULES       = 4000
+MAX_RULES       = 5500
 TARGET_DOMAIN_N = 0  # 期望域名条数，剩余配额给 IP
 
 # 合法域名正则：只保留标准域名格式，过滤脏数据
@@ -28,22 +28,67 @@ VALID_DOMAIN_RE = re.compile(r'^([a-zA-Z0-9]([a-zA-Z0-9\-]{0,61}[a-zA-Z0-9])?\.)
 # 域名：Loyalsoldier 精选直连域名
 DOMAIN_URL = "https://raw.githubusercontent.com/Loyalsoldier/surge-rules/release/direct.txt"
 
-# IP：GeoIP2-CN
-IP_URL = "https://raw.githubusercontent.com/soffchen/GeoIP2-CN/release/CN-ip-cidr.txt"
+import requests
+import ipaddress
 
-# 备用 IP 数据源
-# IPdeny aggregated (~2200 条):
-#   https://www.ipdeny.com/ipblocks/data/aggregated/cn-aggregated.zone
-# metowolf/iplist (~1700 条):
-#   https://raw.githubusercontent.com/metowolf/iplist/master/data/special/china.txt
+# IP 数据源
+IP_URLS = [
+    
+    #private
+    "https://raw.githubusercontent.com/Loyalsoldier/geoip/refs/heads/release/text/private.txt",
+    
+    #CN
+    "https://raw.githubusercontent.com/DH-Teams/DH-Geo_AS_IP_CN/refs/heads/main/Geo_AS_IP_CN_All.txt",
+    
+    # metowolf/iplist
+    # "https://raw.githubusercontent.com/metowolf/iplist/master/data/special/china.txt",
+]
 
 
 def get_cn_cidrs():
-    """从GeoIP2-CN 拉取聚合的 CN CIDR 列表"""
-    r = requests.get(IP_URL, timeout=30)
-    r.raise_for_status()
-    cidrs = [line.strip() for line in r.text.splitlines() if line.strip() and not line.startswith('#')]
-    print(f"   IP 数据源获取到 {len(cidrs)} 条 CIDR")
+    """从多个数据源获取 IPv4/IPv6 CIDR，直接合并，不去重、不聚合"""
+    cidrs = []
+
+    for url in IP_URLS:
+        try:
+            r = requests.get(url, timeout=30)
+            r.raise_for_status()
+
+            count_v4 = 0
+            count_v6 = 0
+
+            for line in r.text.splitlines():
+                line = line.strip()
+
+                if not line or line.startswith("#"):
+                    continue
+
+                try:
+                    network = ipaddress.ip_network(line, strict=False)
+
+                    cidrs.append(str(network))
+
+                    if network.version == 4:
+                        count_v4 += 1
+                    else:
+                        count_v6 += 1
+
+                except ValueError:
+                    print(f" 无效 CIDR，已跳过: {line}")
+
+            print(
+                f" 数据源 {url}\n"
+                f" IPv4: {count_v4} 条，IPv6: {count_v6} 条"
+            )
+
+        except requests.RequestException as e:
+            print(f" 数据源获取失败: {url}，错误: {e}")
+
+    if not cidrs:
+        raise RuntimeError("所有数据源均未获取到有效的 CIDR")
+
+    print(f" 合并后共 {len(cidrs)} 条 CIDR（未去重、未聚合）")
+
     return cidrs
 
 
