@@ -19,7 +19,7 @@ HEADERS = {
     "Content-Type": "application/json"
 }
 
-MAX_RULES       = 5500
+MAX_RULES       = 4000
 TARGET_DOMAIN_N = 0  # 期望域名条数，剩余配额给 IP
 
 # 合法域名正则：只保留标准域名格式，过滤脏数据
@@ -38,7 +38,7 @@ IP_URLS = [
     "https://raw.githubusercontent.com/Loyalsoldier/geoip/refs/heads/release/text/private.txt",
     
     #CN
-    "https://raw.githubusercontent.com/DH-Teams/DH-Geo_AS_IP_CN/refs/heads/main/Geo_AS_IP_CN_All.txt",
+    "https://raw.githubusercontent.com/soffchen/GeoIP2-CN/release/CN-ip-cidr.txt",
     
     # metowolf/iplist
     # "https://raw.githubusercontent.com/metowolf/iplist/master/data/special/china.txt",
