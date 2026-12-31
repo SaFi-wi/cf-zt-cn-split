@@ -38,10 +38,9 @@ IP_URLS = [
     "https://raw.githubusercontent.com/Loyalsoldier/geoip/refs/heads/release/text/private.txt",
     
     #CN
-    "https://raw.githubusercontent.com/soffchen/GeoIP2-CN/release/CN-ip-cidr.txt",
+    "https://raw.githubusercontent.com/DH-Teams/DH-Geo_AS_IP_CN/refs/heads/main/Geo_AS_IP_CN_All.txt",
     
-    # metowolf/iplist
-    # "https://raw.githubusercontent.com/metowolf/iplist/master/data/special/china.txt",
+    # "https://raw.githubusercontent.com/soffchen/GeoIP2-CN/release/CN-ip-cidr.txt",
 ]
 
 
