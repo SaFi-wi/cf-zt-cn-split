@@ -26,7 +26,7 @@ TARGET_DOMAIN_N = 10000  # 期望域名条数，剩余配额给 IP
 VALID_DOMAIN_RE = re.compile(r'^([a-zA-Z0-9]([a-zA-Z0-9\-]{0,61}[a-zA-Z0-9])?\.)+[a-zA-Z]{2,}$')
 
 # 域名：Loyalsoldier 精选直连域名
-DOMAIN_URL = "https://raw.githubusercontent.com/Loyalsoldier/surge-rules/release/direct.txt"
+DOMAIN_URL = "https://raw.githubusercontent.com/Loyalsoldier/v2ray-rules-dat/release/direct-list.txt"
 
 import requests
 import ipaddress
